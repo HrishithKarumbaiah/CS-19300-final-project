@@ -22,6 +22,37 @@ def view_tasks(tasks):
         print(f"  {i}. [{status}] {task['title']}")
 
 
+def get_task_number(tasks, action):
+    """Ask the user for a valid task number and return its 0-based index."""
+    view_tasks(tasks)
+    if not tasks:
+        return None
+    try:
+        num = int(input(f"Enter task number to {action}: ").strip())
+        if 1 <= num <= len(tasks):
+            return num - 1
+        print(f"Please enter a number between 1 and {len(tasks)}.")
+    except ValueError:
+        print("Invalid input. Please enter a number.")
+    return None
+
+
+def complete_task(tasks):
+    """Mark a chosen task as completed."""
+    index = get_task_number(tasks, "complete")
+    if index is not None:
+        tasks[index]["done"] = True
+        print(f'Completed: "{tasks[index]["title"]}"')
+
+
+def delete_task(tasks):
+    """Remove a chosen task from the list."""
+    index = get_task_number(tasks, "delete")
+    if index is not None:
+        removed = tasks.pop(index)
+        print(f'Deleted: "{removed["title"]}"')
+
+
 def main():
     """Run the main task manager loop."""
     tasks = []
@@ -30,7 +61,9 @@ def main():
     while True:
         print("\n1. Add task")
         print("2. View tasks")
-        print("3. Quit")
+        print("3. Complete task")
+        print("4. Delete task")
+        print("5. Quit")
         choice = input("Choose an option: ").strip()
 
         if choice == "1":
@@ -38,10 +71,14 @@ def main():
         elif choice == "2":
             view_tasks(tasks)
         elif choice == "3":
+            complete_task(tasks)
+        elif choice == "4":
+            delete_task(tasks)
+        elif choice == "5":
             print("Goodbye!")
             break
         else:
-            print("Invalid choice. Please enter 1, 2, or 3.")
+            print("Invalid choice. Please enter a number from 1 to 5.")
 
 
 if __name__ == "__main__":
