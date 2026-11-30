@@ -4,6 +4,7 @@ import json
 import os
 
 DATA_FILE = "tasks.json"
+PRIORITY_ORDER = {"high": 1, "medium": 2, "low": 3}
 
 
 def load_tasks():
@@ -25,25 +26,51 @@ def save_tasks(tasks):
 
 
 def add_task(tasks):
-    """Prompt the user for a task title and add it to the list."""
+    """Prompt the user for a task title, priority, and optional due date."""
     title = input("Enter task name: ").strip()
     if not title:
         print("Task name cannot be empty.")
         return
-    tasks.append({"title": title, "done": False})
+
+    priority = input("Priority (high / medium / low) [default: medium]: ").strip().lower()
+    if priority not in PRIORITY_ORDER:
+        priority = "medium"
+
+    due_date = input("Due date (e.g. 2026-12-05, or press Return to skip): ").strip()
+    if not due_date:
+        due_date = "None"
+
+    tasks.append({
+        "title": title,
+        "done": False,
+        "priority": priority,
+        "due_date": due_date,
+    })
     save_tasks(tasks)
-    print(f'Added task: "{title}"')
+    print(f'Added task: "{title}" [{priority.upper()}, Due: {due_date}]')
 
 
-def view_tasks(tasks):
-    """Display all tasks with their completion status."""
+def view_tasks(tasks, sort_by_priority=False):
+    """Display all tasks with status, priority, and due date."""
     if not tasks:
         print("No tasks yet.")
         return
-    print("\nYour Tasks:")
-    for i, task in enumerate(tasks, start=1):
-        status = "x" if task["done"] else " "
-        print(f"  {i}. [{status}] {task['title']}")
+
+    display_list = tasks
+    if sort_by_priority:
+        display_list = sorted(
+            tasks,
+            key=lambda t: PRIORITY_ORDER.get(t.get("priority", "medium"), 2),
+        )
+        print("\nYour Tasks (Sorted by Priority):")
+    else:
+        print("\nYour Tasks:")
+
+    for i, task in enumerate(display_list, start=1):
+        status = "x" if task.get("done") else " "
+        priority = task.get("priority", "medium").upper()
+        due_date = task.get("due_date", "None")
+        print(f"  {i}. [{status}] [{priority}] {task['title']} (Due: {due_date})")
 
 
 def get_task_number(tasks, action):
@@ -87,9 +114,10 @@ def main():
     while True:
         print("\n1. Add task")
         print("2. View tasks")
-        print("3. Complete task")
-        print("4. Delete task")
-        print("5. Quit")
+        print("3. View tasks by priority")
+        print("4. Complete task")
+        print("5. Delete task")
+        print("6. Quit")
         choice = input("Choose an option: ").strip()
 
         if choice == "1":
@@ -97,14 +125,16 @@ def main():
         elif choice == "2":
             view_tasks(tasks)
         elif choice == "3":
-            complete_task(tasks)
+            view_tasks(tasks, sort_by_priority=True)
         elif choice == "4":
-            delete_task(tasks)
+            complete_task(tasks)
         elif choice == "5":
+            delete_task(tasks)
+        elif choice == "6":
             print("Goodbye!")
             break
         else:
-            print("Invalid choice. Please enter a number from 1 to 5.")
+            print("Invalid choice. Please enter a number from 1 to 6.")
 
 
 if __name__ == "__main__":
