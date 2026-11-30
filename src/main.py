@@ -1,5 +1,28 @@
 """CS 19300 Final Project - CLI Task Manager."""
 
+import json
+import os
+
+DATA_FILE = "tasks.json"
+
+
+def load_tasks():
+    """Load tasks from the local JSON file if it exists."""
+    if not os.path.exists(DATA_FILE):
+        return []
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except (json.JSONDecodeError, OSError):
+        print("Warning: Could not read tasks.json. Starting with an empty list.")
+        return []
+
+
+def save_tasks(tasks):
+    """Save the current list of tasks to the local JSON file."""
+    with open(DATA_FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, indent=2)
+
 
 def add_task(tasks):
     """Prompt the user for a task title and add it to the list."""
@@ -8,6 +31,7 @@ def add_task(tasks):
         print("Task name cannot be empty.")
         return
     tasks.append({"title": title, "done": False})
+    save_tasks(tasks)
     print(f'Added task: "{title}"')
 
 
@@ -42,6 +66,7 @@ def complete_task(tasks):
     index = get_task_number(tasks, "complete")
     if index is not None:
         tasks[index]["done"] = True
+        save_tasks(tasks)
         print(f'Completed: "{tasks[index]["title"]}"')
 
 
@@ -50,12 +75,13 @@ def delete_task(tasks):
     index = get_task_number(tasks, "delete")
     if index is not None:
         removed = tasks.pop(index)
+        save_tasks(tasks)
         print(f'Deleted: "{removed["title"]}"')
 
 
 def main():
     """Run the main task manager loop."""
-    tasks = []
+    tasks = load_tasks()
     print("Welcome to Task Manager!")
 
     while True:
